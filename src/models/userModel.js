@@ -1,0 +1,26 @@
+import pool from '../config/db.js';
+
+// Cari user berdasarkan email
+export const findByEmail = async (email) => {
+  const query = 'SELECT * FROM users WHERE email = $1';
+  const { rows } = await pool.query(query, [email]);
+  return rows[0];
+};
+
+// Simpan user baru
+export const createUser = async (username, email, hashedPassword) => {
+  const query = `
+    INSERT INTO users (username, email, password)
+    VALUES ($1, $2, $3)
+    RETURNING id, username, email, role, avatar_url, created_at
+  `;
+  const { rows } = await pool.query(query, [username, email, hashedPassword]);
+  return rows[0];
+};
+
+// Cari user berdasarkan ID
+export const findById = async (id) => {
+  const query = 'SELECT * FROM users WHERE id = $1';
+  const { rows } = await pool.query(query, [id]);
+  return rows[0];
+};
